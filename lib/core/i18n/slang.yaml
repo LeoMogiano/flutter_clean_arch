@@ -1,0 +1,7 @@
+base_locale: en
+fallback_strategy: base_locale
+namespaces: true
+
+input_directory: lib/app_core/i18n
+output_directory: lib/app_core/i18n
+output_file_name: translations.g.dart

@@ -1,0 +1,7 @@
+{
+  "appName": "Clean Architecture App",
+  "login": {
+    "title": "Login",
+    "button": "Sign in"
+  }
+}
