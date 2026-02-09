@@ -9,17 +9,30 @@ class ApiClient {
   ApiClient({
     Dio? dio,
     String? baseUrl,
+    Map<String, String>? defaultHeaders,
+    Duration? connectTimeout,
+    Duration? receiveTimeout,
     List<Interceptor>? interceptors,
   }) : dio =
            dio ??
            Dio(
              BaseOptions(
                baseUrl: baseUrl ?? AppConfig.apiBaseUrl,
-               connectTimeout: const Duration(seconds: 10),
-               receiveTimeout: const Duration(seconds: 10),
-
+               headers: defaultHeaders,
+               connectTimeout: connectTimeout ?? const Duration(seconds: 10),
+               receiveTimeout: receiveTimeout ?? const Duration(seconds: 10),
              ),
            ) {
+    if (defaultHeaders?.isNotEmpty ?? false) {
+      this.dio.options.headers.addAll(defaultHeaders!);
+    }
+    if (connectTimeout != null) {
+      this.dio.options.connectTimeout = connectTimeout;
+    }
+    if (receiveTimeout != null) {
+      this.dio.options.receiveTimeout = receiveTimeout;
+    }
+
     for (final interceptor in _globalInterceptors) {
       if (!this.dio.interceptors.any((i) => i.runtimeType == interceptor.runtimeType)) {
         this.dio.interceptors.add(interceptor);
@@ -50,94 +63,70 @@ class ApiClient {
 
   Future<Response<T>> get<T>(
     String path, {
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.get<T>(
-      path,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onReceiveProgress: onReceiveProgress,
-    );
+    Map<String, String>? headers,
+    Map<String, dynamic>? query,
+  }) async {
+    try {
+      final response = await dio.get<T>(
+        path,
+        queryParameters: query,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw mapDioErrorToFailure(e);
+    }
   }
 
   Future<Response<T>> post<T>(
     String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.post<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
+    try {
+      final response = await dio.post<T>(
+        path,
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw mapDioErrorToFailure(e);
+    }
   }
 
   Future<Response<T>> put<T>(
     String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.put<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
+    try {
+      final response = await dio.put<T>(
+        path,
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw mapDioErrorToFailure(e);
+    }
   }
 
   Future<Response<T>> delete<T>(
     String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-  }) {
-    return dio.delete<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-    );
-  }
-
-  Future<Response<T>> patch<T>(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) {
-    return dio.patch<T>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
+    Object? body,
+    Map<String, String>? headers,
+  }) async {
+    try {
+      final response = await dio.delete<T>(
+        path,
+        data: body,
+        options: Options(headers: headers),
+      );
+      return response;
+    } on DioException catch (e) {
+      throw mapDioErrorToFailure(e);
+    }
   }
 }
 
